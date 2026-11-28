@@ -1,3 +1,4 @@
+import { vehicleCatalog, listingYears, bodyTypes, formatPrice } from '../services/vehicleCatalog';
 import GovernorateSelect from '../components/GovernorateSelect';
 import useSmoothNavigate from '../hooks/useSmoothNavigate';
 import SmoothLink from '../components/SmoothLink';
@@ -78,7 +79,31 @@ export default function Sell() {
       active = false;
     };
   }, [edit]);
-  const change = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+  const [customBrand, setCustomBrand] = useState(false);
+  const [customModel, setCustomModel] = useState(false);
+  const brands = Object.keys(vehicleCatalog).sort((a, b) => a.localeCompare(b));
+  const models = vehicleCatalog[form.brand] || [];
+  const change = (e) => {
+    const { name, value } = e.target;
+    if (name === 'price') {
+      const raw = value.replaceAll(',', '');
+      if (!/^\d*(\.\d{0,2})?$/.test(raw)) return;
+      setForm((f) => ({ ...f, price: raw }));
+    } else setForm((f) => ({ ...f, [name]: value }));
+  };
+  function selectBrand(e) {
+    const other = e.target.value === '__other';
+    setCustomBrand(other);
+    setCustomModel(false);
+    setForm((f) => ({ ...f, brand: other ? '' : e.target.value, model: '' }));
+  }
+  function selectModel(e) {
+    const other = e.target.value === '__other';
+    setCustomModel(other);
+    setForm((f) => ({ ...f, model: other ? '' : e.target.value }));
+  }
+  const optionsWithCurrent = (options, current) =>
+    current && !options.includes(String(current)) ? [String(current), ...options] : options;
   async function upload(e) {
     const files = Array.from(e.target.files);
     e.target.value = '';
@@ -167,15 +192,91 @@ export default function Sell() {
             ].map(([name, label]) => (
               <label key={name}>
                 {label}
-                {name === 'location' ? (
+                {name === 'brand' ? (
+                  <>
+                    <select
+                      name="brand"
+                      value={customBrand ? '__other' : form.brand}
+                      onChange={selectBrand}
+                      required
+                    >
+                      <option value="">Select a brand</option>
+                      {optionsWithCurrent(brands, customBrand ? '' : form.brand).map((brand) => (
+                        <option key={brand}>{brand}</option>
+                      ))}
+                      <option value="__other">Other brand</option>
+                    </select>
+                    {customBrand && (
+                      <input
+                        aria-label="Other brand name"
+                        name="brand"
+                        value={form.brand}
+                        onChange={(e) => {
+                          change(e);
+                          setForm((f) => ({ ...f, model: '' }));
+                        }}
+                        placeholder="Enter brand name"
+                        maxLength={200}
+                        required
+                      />
+                    )}
+                  </>
+                ) : name === 'model' ? (
+                  <>
+                    <select
+                      name="model"
+                      value={customModel ? '__other' : form.model}
+                      onChange={selectModel}
+                      disabled={!form.brand}
+                      required
+                    >
+                      <option value="">
+                        {form.brand ? 'Select a model' : 'Select a brand first'}
+                      </option>
+                      {optionsWithCurrent(models, customModel ? '' : form.model).map((model) => (
+                        <option key={model}>{model}</option>
+                      ))}
+                      <option value="__other">Other model</option>
+                    </select>
+                    {customModel && (
+                      <input
+                        aria-label="Other model name"
+                        name="model"
+                        value={form.model}
+                        onChange={change}
+                        placeholder="Enter model name"
+                        maxLength={200}
+                        required
+                      />
+                    )}
+                  </>
+                ) : name === 'year' || name === 'bodyType' ? (
+                  <select
+                    name={name}
+                    value={form[name]}
+                    onChange={change}
+                    required={name === 'year'}
+                  >
+                    <option value="">
+                      {name === 'year' ? 'Select a year' : 'Select a body type (optional)'}
+                    </option>
+                    {optionsWithCurrent(name === 'year' ? listingYears : bodyTypes, form[name]).map(
+                      (option) => (
+                        <option key={option}>{option}</option>
+                      ),
+                    )}
+                  </select>
+                ) : name === 'location' ? (
                   <GovernorateSelect value={form.location} onChange={change} required />
                 ) : (
                   <input
                     name={name}
-                    value={form[name]}
+                    value={name === 'price' ? formatPrice(form.price) : form[name]}
+                    inputMode={name === 'price' ? 'decimal' : undefined}
+                    pattern={name === 'price' ? '[0-9,]+([.][0-9]{1,2})?' : undefined}
                     onChange={change}
                     required={name !== 'bodyType' && name !== 'mileage'}
-                    type={['year', 'price', 'mileage'].includes(name) ? 'number' : 'text'}
+                    type={name === 'mileage' ? 'number' : 'text'}
                     min={name === 'year' ? 1900 : 0}
                     max={name === 'year' ? new Date().getFullYear() + 1 : undefined}
                     maxLength={200}
