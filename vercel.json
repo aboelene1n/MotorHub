@@ -5,7 +5,13 @@
       "root": "backend",
       "framework": "express",
       "entrypoint": "app.js",
-      "installCommand": "npm ci --omit=dev"
+      "installCommand": "npm ci --omit=dev",
+      "functions": {
+        "app.js": {
+          "includeFiles": "{models/**,controllers/**,routes/**,middleware/**,lib/**,config/**,docs/**,../shared/**}",
+          "maxDuration": 60
+        }
+      }
     },
     "frontend": {
       "root": "frontend",

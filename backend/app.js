@@ -73,36 +73,19 @@ app.get('/api/health', (req, res) =>
   res.json({ status: 'ok', database: require('mongoose').connection.name }),
 );
 app.use('/api/auth', require('./lib/rateLimit')(500));
-for (const name of ['auth', 'vehicles', 'bookings', 'favorites', 'dashboard'])
-  app.use(
-    '/api/' + name,
-    require(
-      './routes/' +
-        (name === 'vehicles'
-          ? 'vehicle'
-          : name === 'bookings'
-            ? 'booking'
-            : name === 'favorites'
-              ? 'favorite'
-              : name) +
-        'Routes',
-    ),
-  );
-for (const name of ['notifications', 'inquiries', 'reports', 'support', 'admin'])
-  app.use(
-    '/api/' + name,
-    require(
-      './routes/' +
-        {
-          notifications: 'notification',
-          inquiries: 'inquiry',
-          reports: 'report',
-          support: 'support',
-          admin: 'admin',
-        }[name] +
-        'Routes',
-    ),
-  );
+const routes = {
+  auth: require('./routes/authRoutes'),
+  vehicles: require('./routes/vehicleRoutes'),
+  bookings: require('./routes/bookingRoutes'),
+  favorites: require('./routes/favoriteRoutes'),
+  dashboard: require('./routes/dashboardRoutes'),
+  notifications: require('./routes/notificationRoutes'),
+  inquiries: require('./routes/inquiryRoutes'),
+  reports: require('./routes/reportRoutes'),
+  support: require('./routes/supportRoutes'),
+  admin: require('./routes/adminRoutes'),
+};
+for (const [name, router] of Object.entries(routes)) app.use('/api/' + name, router);
 app.use('/uploads', require('./lib/uploads').middleware());
 app.use('/api/uploads', require('./routes/uploadRoutes'));
 app.use((req, res) => res.status(404).json({ message: 'Endpoint not found' }));
