@@ -198,3 +198,25 @@ The Compose document is validated against the official Compose JSON schema. Dock
 ## GitHub Actions
 
 `.github/workflows/ci.yml` runs on pushes and pull requests. It installs Node 22 and locked dependencies, caches npm/MongoDB test binaries, then runs `npm test`, `npm run lint` and `npm run build`. Tests create temporary replica sets and need no Atlas or payment secrets. The workflow file is ready for the repository; no remote GitHub Actions run is claimed from this local workspace.
+
+## Vercel deployment
+
+The root `vercel.json` deploys the Express backend and Vite frontend as two services
+on one domain. `/api`, `/uploads`, and `/api-docs` route to Express. Other routes
+serve the React application, including direct links to account and vehicle pages.
+
+Configure `MONGO_URI` (Atlas or a replica set), a new random `JWT_SECRET` of at least
+32 characters, `NODE_ENV=production`, `CLIENT_URL` and `APP_URL` using the deployed
+HTTPS origin, `TRUST_PROXY=1`, and `MAIL_MODE=demo` for the university demonstration.
+Set `UPLOAD_STORAGE=mongodb`, `MAIL_STORAGE=mongodb`, and
+`VERCEL_SUPPORT_LARGE_REQUEST_BODY=1` to retain the existing 5 MB photo upload limit.
+Do not prefix database credentials or signing secrets with `VITE_`.
+
+On Vercel, photo contents and the private demo reset inbox persist in MongoDB.
+Local npm and Docker runs retain filesystem storage by default. Demo email records
+expire after 24 hours; the inbox remains administrator-only. Booking lifecycle
+updates run when booking, dashboard, and admin endpoints are requested, using the
+existing transactional checks; an always-running background timer is not required.
+The hosted entrypoint reuses its database connection and does not start local timers.
+Existing local upload records need their files copied into MongoDB once before hosting.
+Neither deployment nor application startup seeds or resets the existing database.

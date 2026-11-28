@@ -7,6 +7,10 @@ function mode() {
     (process.env.SMTP_HOST ? 'smtp' : process.env.NODE_ENV === 'production' ? 'disabled' : 'demo')
   );
 }
+const databaseStorage = () =>
+  process.env.MAIL_STORAGE === 'mongodb' ||
+  (!process.env.MAIL_STORAGE && process.env.VERCEL === '1');
+const DemoMail = require('../models/DemoMail');
 const outbox = () => process.env.MAIL_OUTBOX_DIR || path.join(__dirname, '../.mailbox');
 async function sendReset(to, url) {
   const message = {
@@ -20,6 +24,10 @@ async function sendReset(to, url) {
     createdAt: new Date().toISOString(),
   };
   if (mode() === 'demo') {
+    if (databaseStorage()) {
+      await DemoMail.create(message);
+      return;
+    }
     await fs.mkdir(outbox(), { recursive: true });
     await fs.writeFile(
       path.join(outbox(), message.id + '.json'),
@@ -49,6 +57,10 @@ async function sendReset(to, url) {
 }
 async function inbox() {
   if (mode() !== 'demo') return [];
+  if (databaseStorage()) {
+    const rows = await DemoMail.find().sort({ createdAt: -1 }).limit(50).lean();
+    return rows.map(({ _id: _id, __v: _version, ...row }) => row);
+  }
   let names;
   try {
     names = await fs.readdir(outbox());

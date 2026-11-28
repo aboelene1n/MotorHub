@@ -13,3 +13,5 @@ backend/uploads/*
 .demo-admin.json
 
 .cache/
+
+.vercel/

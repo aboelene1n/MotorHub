@@ -1,7 +1,5 @@
 const router = require('express').Router(),
-  fs = require('fs/promises'),
   crypto = require('crypto'),
-  path = require('path'),
   mongoose = require('mongoose');
 const Upload = require('../models/Upload'),
   User = require('../models/User'),
@@ -50,8 +48,7 @@ router.post(
           { session },
         );
       });
-      await fs.mkdir(files.directory(), { recursive: true });
-      await fs.writeFile(path.join(files.directory(), filename), bytes, { flag: 'wx' });
+      await files.store(filename, bytes);
     } catch (e) {
       if (record) await Upload.deleteOne({ _id: record._id });
       throw e;

@@ -99,7 +99,7 @@ for (const name of ['notifications', 'inquiries', 'reports', 'support', 'admin']
         'Routes',
     ),
   );
-app.use('/uploads', express.static(require('./lib/uploads').directory()));
+app.use('/uploads', require('./lib/uploads').middleware());
 app.use('/api/uploads', require('./routes/uploadRoutes'));
 app.use((req, res) => res.status(404).json({ message: 'Endpoint not found' }));
 app.use((err, req, res, _next) => {
