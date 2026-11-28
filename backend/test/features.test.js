@@ -85,6 +85,7 @@ before(async () => {
         title: 'Feature ' + listingType,
         brand: 'BMW',
         model: 'M4',
+        bodyType: 'Coupe',
         year: 2024,
         price: 1000,
         description: 'Test listing',
@@ -475,4 +476,22 @@ test('Recovery stores only hashes, uses private mail, expires and revokes existi
     ).status,
     400,
   );
+});
+
+test('Vehicle filters combine exact make/model/body and bounded years', async () => {
+  const result = await ok('/vehicles?brand=bmw&model=m4&bodyType=coupe&minYear=2024&maxYear=2027');
+  assert.ok(result.count >= 1);
+  assert.ok(
+    result.vehicles.every(
+      (v) => v.brand === 'BMW' && v.model === 'M4' && v.bodyType === 'Coupe' && v.year >= 2024,
+    ),
+  );
+  assert.equal((await ok('/vehicles?brand=BMW&model=Missing')).count, 0);
+  for (const query of [
+    'minYear=2028',
+    'minYear=1979',
+    'maxYear=2024.5',
+    'minYear=2025&maxYear=2020',
+  ])
+    assert.equal((await req('/vehicles?' + query)).status, 400);
 });

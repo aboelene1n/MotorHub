@@ -133,7 +133,8 @@ input[type='number']::-webkit-outer-spin-button {
   border: 1px solid var(--border);
   background: var(--surface);
   border-radius: 12px;
-  padding: 8px 9px 8px 20px;
+  padding-block: 8px 8px;
+  padding-inline: 20px 9px;
   flex: 1;
   min-width: 0;
   transition: border-color 0.2s ease;
@@ -338,7 +339,7 @@ input[type='number']::-webkit-outer-spin-button {
   transition: border-color 0.2s;
 }
 .currency-input span {
-  padding-left: 14px;
+  padding-inline-start: 14px;
   color: var(--muted);
   font-size: 11px;
 }
@@ -512,7 +513,7 @@ input[type='number']::-webkit-outer-spin-button {
   }
   .quick-search {
     flex-basis: 100%;
-    padding-left: 17px;
+    padding-inline-start: 17px;
     gap: 10px;
   }
   .quick-search .btn {
@@ -657,7 +658,7 @@ input[type='number']::-webkit-outer-spin-button {
 .toast-region {
   position: fixed;
   bottom: 28px;
-  left: 50%;
+  inset-inline-start: 50%;
   transform: translateX(-50%);
   width: max-content;
   max-width: calc(100% - 32px);
@@ -713,7 +714,7 @@ input[type='number']::-webkit-outer-spin-button {
 .skip-link {
   position: fixed;
   top: 10px;
-  left: 14px;
+  inset-inline-start: 14px;
   z-index: 3000;
   transform: translateY(-160%);
   background: var(--red);
@@ -749,8 +750,8 @@ input[type='number']::-webkit-outer-spin-button {
   .nav-links {
     position: absolute;
     top: 100%;
-    left: 0;
-    right: 0;
+    inset-inline-start: 0;
+    inset-inline-end: 0;
     order: initial;
     margin: 0;
     padding: 12px;
@@ -922,7 +923,7 @@ input[type='number']::-webkit-outer-spin-button {
   gap: 14px;
   padding: 18px 22px;
   border: 1px solid var(--border);
-  border-left: 3px solid var(--red);
+  border-inline-start: 3px solid var(--red);
   background: var(--surface-2);
   border-radius: 8px;
   margin-bottom: 26px;
@@ -956,7 +957,7 @@ input[type='number']::-webkit-outer-spin-button {
 }
 .checkout-summary dd {
   margin: 0;
-  text-align: right;
+  text-align: end;
   overflow-wrap: anywhere;
 }
 .checkout-total {
@@ -1039,7 +1040,7 @@ input[type='number']::-webkit-outer-spin-button {
   justify-content: space-between;
   gap: 12px;
   width: 100%;
-  text-align: left;
+  text-align: start;
   border: 1px solid #384250;
   border-radius: 8px;
   padding: 16px 14px;
@@ -1138,7 +1139,7 @@ input[type='number']::-webkit-outer-spin-button {
 .calendar-selection button {
   display: flex;
   flex-direction: column;
-  text-align: left;
+  text-align: start;
   gap: 5px;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -1326,8 +1327,9 @@ input[type='number']::-webkit-outer-spin-button {
   min-width: 0;
   position: sticky;
   top: 120px;
-  border-right: 1px solid var(--border);
-  padding: 7px 25px 25px 0;
+  border-inline-end: 1px solid var(--border);
+  padding-block: 7px 25px;
+  padding-inline: 0 25px;
   min-height: 650px;
 }
 .dash-sidebar-title {
@@ -1403,7 +1405,7 @@ input[type='number']::-webkit-outer-spin-button {
   height: 5px;
   border-radius: 50%;
   background: var(--red);
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .dash-sidebar-footer {
   margin-top: 54px;
@@ -1551,7 +1553,7 @@ input[type='number']::-webkit-outer-spin-button {
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  padding-right: 28px;
+  padding-inline-end: 28px;
   opacity: 0.6;
 }
 .dash-welcome-art > svg {
@@ -1703,9 +1705,9 @@ input[type='number']::-webkit-outer-spin-button {
 .dash-tabs button[aria-pressed='true']::after {
   position: absolute;
   content: '';
-  left: 0;
+  inset-inline-start: 0;
   bottom: -1px;
-  right: 0;
+  inset-inline-end: 0;
   height: 2px;
   background: var(--red);
 }
@@ -1882,7 +1884,7 @@ input[type='number']::-webkit-outer-spin-button {
 .dash-next-photo .dash-status {
   position: absolute;
   bottom: 10px;
-  left: 10px;
+  inset-inline-start: 10px;
   background: #102c20;
 }
 .dash-next-trip > h3 {
@@ -1912,7 +1914,7 @@ input[type='number']::-webkit-outer-spin-button {
   width: 14px;
 }
 .dash-trip-dates > span {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: 10px;
   color: var(--muted);
   white-space: nowrap;
@@ -1960,7 +1962,7 @@ input[type='number']::-webkit-outer-spin-button {
   margin-bottom: 25px;
   padding: 17px 20px;
   border: 1px solid var(--border);
-  border-left: 3px solid var(--red);
+  border-inline-start: 3px solid var(--red);
   background: var(--surface);
   border-radius: 9px;
 }
@@ -2039,7 +2041,7 @@ input[type='number']::-webkit-outer-spin-button {
   font-size: 11px;
   font-weight: 600;
   min-width: 100px;
-  text-align: right;
+  text-align: end;
 }
 .dash-activity-row > svg {
   color: var(--subtle);
@@ -2108,7 +2110,7 @@ input[type='number']::-webkit-outer-spin-button {
     gap: 25px;
   }
   .dash-sidebar {
-    padding-right: 18px;
+    padding-inline-end: 18px;
   }
   .dash-stats {
     gap: 10px;
@@ -2126,7 +2128,7 @@ input[type='number']::-webkit-outer-spin-button {
     display: block;
   }
   .dash-welcome-art {
-    padding-right: 0;
+    padding-inline-end: 0;
   }
   .dash-welcome-art > svg {
     width: 120px;
@@ -2195,7 +2197,7 @@ input[type='number']::-webkit-outer-spin-button {
     flex-wrap: wrap;
   }
   .dash-attention > .btn {
-    margin-left: 34px;
+    margin-inline-start: 34px;
   }
   .dash-welcome h2 {
     font-size: 27px;
@@ -2220,7 +2222,7 @@ input[type='number']::-webkit-outer-spin-button {
   }
   .dash-welcome-art {
     position: absolute;
-    right: -20px;
+    inset-inline-end: -20px;
     bottom: 10px;
     opacity: 0.2;
   }
@@ -2292,12 +2294,12 @@ input[type='number']::-webkit-outer-spin-button {
   }
   .dash-activity-row > strong {
     min-width: 0;
-    margin-left: 45px;
+    margin-inline-start: 45px;
     font-size: 10px;
-    text-align: left;
+    text-align: start;
   }
   .dash-activity-row > svg {
-    margin-left: auto;
+    margin-inline-start: auto;
   }
   .dash-activity-row > div {
     min-width: 140px;
@@ -2312,7 +2314,7 @@ input[type='number']::-webkit-outer-spin-button {
     min-width: 200px;
   }
   .dash-activity-empty a {
-    margin-left: 29px;
+    margin-inline-start: 29px;
   }
   .dash-next-photo {
     height: 170px;
@@ -2335,14 +2337,14 @@ img[src*='/demo-cars/porsche-911.jpg'] {
     min-width: calc(100% - 34px);
   }
   .dash-attention > .btn {
-    margin-left: 34px;
+    margin-inline-start: 34px;
   }
 }
 
 /* Use the same brand asset as the header and footer. */
 .dash-welcome-art {
   opacity: 1;
-  padding-right: 12px;
+  padding-inline-end: 12px;
   flex-shrink: 0;
 }
 .dash-welcome-art > img {

@@ -1,3 +1,4 @@
+import PasswordInput from '../components/PasswordInput';
 import useSmoothNavigate from '../hooks/useSmoothNavigate';
 import SmoothLink from '../components/SmoothLink';
 import { useState } from 'react';
@@ -14,33 +15,36 @@ export default function Register() {
     password: '',
   });
 
+  const [fieldErrors, setFieldErrors] = useState({});
   const [done, setDone] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
+    setFieldErrors((errors) => ({ ...errors, [e.target.name]: undefined }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setFieldErrors({});
     setLoading(true);
 
     if (form.password.length < 8) {
-      setError('Password must be at least 8 characters.');
+      setFieldErrors({ password: 'Password must be at least 8 characters.' });
       setLoading(false);
       return;
     }
     if (new TextEncoder().encode(form.password).length > 72) {
-      setError('Password is too long. Please choose a shorter password.');
+      setFieldErrors({ password: 'Password is too long. Please choose a shorter password.' });
       setLoading(false);
       return;
     }
 
     // Validate phone number if provided
     if (form.phone && !/^\+?\d{10,15}$/.test(form.phone.replace(/[\s()-]/g, ''))) {
-      setError('Please enter a valid phone number (10-15 digits).');
+      setFieldErrors({ phone: 'Please enter a valid phone number (10?15 digits).' });
       setLoading(false);
       return;
     }
@@ -94,6 +98,7 @@ export default function Register() {
           <label htmlFor="register-name">Full Name</label>
           <input
             id="register-name"
+            autoComplete="name"
             name="name"
             placeholder="Your full name"
             value={form.name}
@@ -104,6 +109,7 @@ export default function Register() {
           <label htmlFor="register-email">Email Address</label>
           <input
             id="register-email"
+            autoComplete="email"
             type="email"
             name="email"
             placeholder="you@example.com"
@@ -112,11 +118,14 @@ export default function Register() {
             required
           />
 
-          <label htmlFor="register-phone">Phone Number</label>
+          <label htmlFor="register-phone">Phone Number (optional)</label>
           <input
             id="register-phone"
             type="tel"
             name="phone"
+            autoComplete="tel"
+            aria-invalid={!!fieldErrors.phone}
+            aria-describedby={fieldErrors.phone ? 'phone-error' : undefined}
             placeholder="Your phone number"
             value={form.phone}
             onChange={handleChange}
@@ -124,20 +133,33 @@ export default function Register() {
             maxLength="30"
           />
 
+          {fieldErrors.phone && (
+            <p id="phone-error" className="field-error" role="alert">
+              {fieldErrors.phone}
+            </p>
+          )}
           <label htmlFor="register-password">Password</label>
-          <input
+          <PasswordInput
             id="register-password"
             type="password"
             autoComplete="new-password"
             name="password"
             placeholder="At least 8 characters"
-            aria-describedby="password-help"
+            aria-invalid={!!fieldErrors.password}
+            aria-describedby={
+              fieldErrors.password ? 'password-help password-error' : 'password-help'
+            }
             value={form.password}
             onChange={handleChange}
             minLength={8}
             required
           />
 
+          {fieldErrors.password && (
+            <p id="password-error" className="field-error" role="alert">
+              {fieldErrors.password}
+            </p>
+          )}
           <p id="password-help" style={{ fontSize: '13px', margin: '4px 0' }}>
             Use at least 8 characters.
           </p>

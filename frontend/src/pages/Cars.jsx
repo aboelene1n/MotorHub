@@ -1,3 +1,4 @@
+import { formatPrice } from '../services/vehicleCatalog';
 import Pagination from '../components/Pagination';
 import SmoothLink from '../components/SmoothLink';
 import useVehicles from '../hooks/useVehicles';
@@ -91,7 +92,8 @@ export default function Cars({ listingType = '' }) {
           )}
           {active.map((k) => (
             <button key={k} onClick={() => remove(k)}>
-              {filterLabels[k]}: {params.get(k)} <X size={13} />
+              {filterLabels[k]}: {k.endsWith('Price') ? formatPrice(params.get(k)) : params.get(k)}{' '}
+              <X size={13} />
               <span className="sr-only">Remove {filterLabels[k]}</span>
             </button>
           ))}

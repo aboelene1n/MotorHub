@@ -43,34 +43,42 @@ export default function VehicleCard({ vehicle }) {
         onMouseEnter={openPreview}
         onMouseLeave={() => setPreview(false)}
       >
-        <div className="vehicle-preview-primary" aria-hidden={showSecond}>
-          <ProgressiveImage
-            src={imageUrl(image)}
-            alt={`${vehicle.year || ''} ${vehicle.title || 'Vehicle'}`}
-          />
-        </div>
-        {second && loadPreview && (
-          <img
-            className="vehicle-preview-secondary"
-            aria-hidden={!showSecond}
-            src={imageUrl(second)}
-            alt={vehicle.title + ' — second photo'}
-            onLoad={() => setPreviewReady(true)}
-            onError={() => setPreviewReady(false)}
-          />
-        )}
-        {vehicle.images?.length > 1 && (
-          <div
-            className="vehicle-photo-dots"
-            role="img"
-            aria-label={'Photo ' + (showSecond ? 2 : 1) + ' of ' + vehicle.images.length}
-          >
-            {vehicle.images.map((_, i) => (
-              <span key={i} className={i === (showSecond ? 1 : 0) ? 'is-active' : ''} />
-            ))}
+        <SmoothLink
+          to={`/cars/${vehicle._id}`}
+          state={origin ? { browseFrom: origin } : undefined}
+          onClick={saveOrigin}
+          className="vehicle-photo-link"
+          aria-label={`View photos and details of ${vehicle.title || 'vehicle'}`}
+        >
+          <div className="vehicle-preview-primary" aria-hidden={showSecond}>
+            <ProgressiveImage
+              src={imageUrl(image)}
+              alt={`${vehicle.year || ''} ${vehicle.title || 'Vehicle'}`}
+            />
           </div>
-        )}
-        <div className="vehicle-image-shade" />
+          {second && loadPreview && (
+            <img
+              className="vehicle-preview-secondary"
+              aria-hidden={!showSecond}
+              src={imageUrl(second)}
+              alt={vehicle.title + ' — second photo'}
+              onLoad={() => setPreviewReady(true)}
+              onError={() => setPreviewReady(false)}
+            />
+          )}
+          {vehicle.images?.length > 1 && (
+            <div
+              className="vehicle-photo-dots"
+              role="img"
+              aria-label={'Photo ' + (showSecond ? 2 : 1) + ' of ' + vehicle.images.length}
+            >
+              {vehicle.images.map((_, i) => (
+                <span key={i} className={i === (showSecond ? 1 : 0) ? 'is-active' : ''} />
+              ))}
+            </div>
+          )}
+          <div className="vehicle-image-shade" />
+        </SmoothLink>
 
         <span className={`vehicle-type ${isRental ? 'rental' : 'sale'}`}>
           <span className="vehicle-type-dot" />
@@ -86,7 +94,15 @@ export default function VehicleCard({ vehicle }) {
         <div className="vehicle-heading">
           <div>
             <p className="vehicle-year">{vehicle.year || 'Year unavailable'}</p>
-            <h3>{vehicle.title || 'Untitled Vehicle'}</h3>
+            <h3>
+              <SmoothLink
+                to={`/cars/${vehicle._id}`}
+                state={origin ? { browseFrom: origin } : undefined}
+                onClick={saveOrigin}
+              >
+                {vehicle.title || 'Untitled Vehicle'}
+              </SmoothLink>
+            </h3>
           </div>
 
           <SmoothLink

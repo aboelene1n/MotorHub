@@ -16,7 +16,7 @@
 .notification-bell > span {
   position: absolute;
   top: -5px;
-  right: -5px;
+  inset-inline-end: -5px;
   min-width: 17px;
   height: 17px;
   padding: 1px 4px;
@@ -127,7 +127,7 @@
 }
 .forgot-link {
   display: block;
-  text-align: right;
+  text-align: end;
   font-size: 0.85rem;
   margin: 10px 0 20px;
   color: var(--muted);
@@ -345,7 +345,7 @@
 }
 .support-reply {
   background: var(--surface-2);
-  border-left: 2px solid var(--red);
+  border-inline-start: 2px solid var(--red);
   padding: 15px;
   margin: 15px 0;
 }
@@ -416,7 +416,7 @@
   margin: 12px 0;
 }
 .calendar-availability > span:last-child:not(:first-child) {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .calendar-reserved-key {
   width: 11px;
@@ -438,7 +438,7 @@
   background: var(--red);
   position: absolute;
   bottom: 3px;
-  left: calc(50% - 2px);
+  inset-inline-start: calc(50% - 2px);
   border-radius: 50%;
 }
 .rental-calendar-grid button {
@@ -501,7 +501,7 @@
     flex-basis: 75%;
   }
   .notification-item > .text-button {
-    margin-left: 32px;
+    margin-inline-start: 32px;
   }
   .form-grid {
     grid-template-columns: 1fr;
@@ -585,7 +585,7 @@
 }
 .account-menu-panel {
   position: absolute;
-  right: 0;
+  inset-inline-end: 0;
   top: calc(100% + 12px);
   width: 245px;
   padding: 9px;
@@ -622,7 +622,7 @@
   border-radius: 6px;
   color: #a7b2c3;
   width: 100%;
-  text-align: left;
+  text-align: start;
 }
 .account-menu-panel > a:hover,
 .account-menu-panel > button:hover {
@@ -642,7 +642,7 @@
   background: var(--red);
 }
 .account-menu-count {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: 10px;
   color: #ed8c86;
 }
@@ -680,7 +680,7 @@
 }
 .hero-video-toggle {
   position: absolute;
-  right: 23px;
+  inset-inline-end: 23px;
   bottom: 20px;
   z-index: 3;
   display: flex;
@@ -701,7 +701,7 @@
     padding: 8px;
   }
   .account-menu-panel {
-    right: -8px;
+    inset-inline-end: -8px;
     width: 235px;
   }
   .account-menu summary > span {
@@ -711,7 +711,7 @@
     white-space: nowrap;
   }
   .hero-video-toggle {
-    right: 15px;
+    inset-inline-end: 15px;
     bottom: 12px;
   }
 }
@@ -751,7 +751,7 @@
 .vehicle-photo-dots {
   position: absolute;
   bottom: 15px;
-  left: 50%;
+  inset-inline-start: 50%;
   transform: translateX(-50%);
   z-index: 3;
   display: flex;
@@ -790,7 +790,7 @@
 .detail-photo-button > span {
   position: absolute;
   bottom: 17px;
-  right: 17px;
+  inset-inline-end: 17px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -870,7 +870,7 @@
   cursor: default;
 }
 .lightbox-close {
-  margin-left: 10px;
+  margin-inline-start: 10px;
 }
 .lightbox-canvas {
   height: calc(100dvh - 200px);
@@ -912,10 +912,10 @@
   background: #131c29dd;
 }
 .lightbox-previous {
-  left: 18px;
+  inset-inline-start: 18px;
 }
 .lightbox-next {
-  right: 18px;
+  inset-inline-end: 18px;
 }
 .lightbox-thumbnails {
   height: 69px;
@@ -981,7 +981,7 @@
 }
 .recently-viewed .text-button {
   font-size: 10px;
-  margin-right: 7px;
+  margin-inline-end: 7px;
 }
 .recent-scroll {
   width: 33px;
@@ -1024,7 +1024,7 @@
     height: 34px;
   }
   .lightbox-close {
-    margin-left: 3px;
+    margin-inline-start: 3px;
   }
   .image-lightbox h2 {
     font-size: 12px;
@@ -1033,10 +1033,10 @@
     padding: 15px 18px;
   }
   .lightbox-previous {
-    left: 10px;
+    inset-inline-start: 10px;
   }
   .lightbox-next {
-    right: 10px;
+    inset-inline-end: 10px;
   }
   .lightbox-previous,
   .lightbox-next {
@@ -1061,7 +1061,7 @@
     gap: 15px;
   }
   .recently-viewed header > div:last-child {
-    margin-left: auto;
+    margin-inline-start: auto;
   }
   .image-lightbox > header {
     height: 111px;
@@ -1070,12 +1070,12 @@
   }
   .image-lightbox header > div:first-child {
     width: 100%;
-    padding-right: 35px;
+    padding-inline-end: 35px;
   }
   .lightbox-tools .lightbox-close {
     position: absolute;
     top: 16px;
-    right: 15px;
+    inset-inline-end: 15px;
   }
   .lightbox-canvas {
     height: calc(100dvh - 225px);
@@ -1085,7 +1085,7 @@
   }
   .detail-photo-button > span {
     bottom: 12px;
-    right: 12px;
+    inset-inline-end: 12px;
     padding: 8px 10px;
     font-size: 10px;
   }

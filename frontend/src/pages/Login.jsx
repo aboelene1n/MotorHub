@@ -1,3 +1,4 @@
+import PasswordInput from '../components/PasswordInput';
 import useSmoothNavigate from '../hooks/useSmoothNavigate';
 import SmoothLink from '../components/SmoothLink';
 import { useState } from 'react';
@@ -56,7 +57,7 @@ export default function Login() {
         <p>Access your account and manage your vehicles.</p>
 
         {error && (
-          <div className="auth-error" role="alert">
+          <div className="auth-error" role="alert" id="login-error">
             {error}
           </div>
         )}
@@ -75,10 +76,12 @@ export default function Login() {
           />
 
           <label htmlFor="login-password">Password</label>
-          <input
+          <PasswordInput
             id="login-password"
             type="password"
             autoComplete="current-password"
+            aria-invalid={!!error}
+            aria-describedby={error ? 'login-error' : undefined}
             name="password"
             placeholder="Enter your password"
             value={form.password}

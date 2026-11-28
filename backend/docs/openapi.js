@@ -178,11 +178,20 @@ add('/auth/reset-password', 'post', 'Use a single-use reset link', 'Accounts', {
 const collectionParameters = [
   ...paging.filter((x) => x.name !== 'limit'),
   { name: 'limit', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 48, default: 12 } },
-  ...['search', 'brand'].map((name) => ({ name, in: 'query', schema: string })),
+  ...['search', 'brand', 'model', 'bodyType'].map((name) => ({
+    name,
+    in: 'query',
+    schema: string,
+  })),
   { name: 'location', in: 'query', schema: enumString(governorates) },
   { name: 'listingType', in: 'query', schema: enumString(['Sale', 'Rent']) },
   { name: 'transmission', in: 'query', schema: vehicle.properties.transmission },
   { name: 'fuelType', in: 'query', schema: vehicle.properties.fuelType },
+  ...['minYear', 'maxYear'].map((name) => ({
+    name,
+    in: 'query',
+    schema: { type: 'integer', minimum: 1980, maximum: 2027 },
+  })),
   ...['minPrice', 'maxPrice'].map((name) => ({
     name,
     in: 'query',

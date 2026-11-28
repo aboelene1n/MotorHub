@@ -243,7 +243,7 @@ button {
   content: '';
   position: absolute;
   bottom: 23px;
-  left: 0;
+  inset-inline-start: 0;
   width: 100%;
   height: 2px;
   background: #e10600;
@@ -700,7 +700,7 @@ button {
 .vehicle-type {
   position: absolute;
   top: 14px;
-  left: 14px;
+  inset-inline-start: 14px;
   padding: 7px 11px;
   color: white;
   background: var(--red);
@@ -714,7 +714,7 @@ button {
 .favorite-button {
   position: absolute;
   top: 12px;
-  right: 12px;
+  inset-inline-end: 12px;
   width: 37px;
   height: 37px;
   display: grid;
@@ -788,7 +788,7 @@ button {
 }
 
 .vehicle-footer small {
-  margin-left: 4px;
+  margin-inline-start: 4px;
   color: var(--muted);
   font-size: 10px;
 }
@@ -1262,7 +1262,7 @@ button {
 .vehicle-type {
   position: absolute;
   top: 15px;
-  left: 15px;
+  inset-inline-start: 15px;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -1291,7 +1291,7 @@ button {
 .favorite-button {
   position: absolute;
   top: 13px;
-  right: 13px;
+  inset-inline-end: 13px;
   z-index: 2;
   width: 38px;
   height: 38px;
@@ -1312,7 +1312,7 @@ button {
 .vehicle-condition {
   position: absolute;
   bottom: 13px;
-  left: 15px;
+  inset-inline-start: 15px;
   padding: 6px 9px;
   color: white;
   background: rgba(8, 12, 17, 0.75);
@@ -1446,7 +1446,7 @@ button {
 }
 
 .vehicle-price em {
-  margin-left: 4px;
+  margin-inline-start: 4px;
   color: #9ba5b2;
   font-size: 10px;
   font-style: normal;
@@ -1594,7 +1594,7 @@ button {
 .notice button,
 .notice a {
   text-decoration: underline;
-  margin-left: 8px;
+  margin-inline-start: 8px;
 }
 .booking-row {
   display: flex;
@@ -1753,8 +1753,8 @@ button {
 .favorite-error {
   position: absolute;
   bottom: 10px;
-  left: 10px;
-  right: 10px;
+  inset-inline-start: 10px;
+  inset-inline-end: 10px;
   z-index: 3;
   background: #441d24;
   color: white;

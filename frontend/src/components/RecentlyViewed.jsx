@@ -39,7 +39,10 @@ export default function RecentlyViewed() {
   if (!vehicles.length) return null;
   const scroll = (direction) =>
     row.current?.scrollBy({
-      left: direction * (row.current.clientWidth * 0.85),
+      left:
+        direction *
+        (getComputedStyle(row.current).direction === 'rtl' ? -1 : 1) *
+        (row.current.clientWidth * 0.85),
       behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
     });
   return (

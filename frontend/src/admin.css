@@ -18,7 +18,7 @@
   display: flex;
   flex-direction: column;
   background: #080b10;
-  border-right: 1px solid var(--console-line);
+  border-inline-end: 1px solid var(--console-line);
   padding: 28px 18px 0;
   z-index: 30;
   overflow-y: auto;
@@ -91,7 +91,7 @@
   color: #8d98a8;
   font-size: 12px;
   font-weight: 500;
-  text-align: left;
+  text-align: start;
   transition:
     background 0.18s,
     color 0.18s;
@@ -115,7 +115,7 @@
   width: 5px;
   border-radius: 50%;
   background: var(--red);
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .console-sidebar-bottom {
   margin-top: auto;
@@ -202,7 +202,7 @@
   gap: 6px;
   color: #9ca7b7;
   font-size: 10px;
-  padding-right: 4px;
+  padding-inline-end: 4px;
 }
 .console-avatar {
   width: 30px;
@@ -367,7 +367,7 @@
   color: #d57070;
 }
 .console-attention > .btn {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: 10px;
   min-height: 35px;
   flex: none;
@@ -554,7 +554,7 @@
 .console-inventory-key strong {
   color: #e0e5ec;
   font-size: 10px;
-  margin-left: 5px;
+  margin-inline-start: 5px;
 }
 .console-inventory-status {
   border-top: 1px solid #222d3b;
@@ -790,7 +790,8 @@
   background: #11161e;
   border: 1px solid #2c3748;
   border-radius: 7px;
-  padding: 8px 10px 8px 13px;
+  padding-block: 8px 8px;
+  padding-inline: 13px 10px;
   max-width: 470px;
   width: 100%;
 }
@@ -823,11 +824,12 @@
 }
 .console-record-toolbar form button {
   border: 0;
-  border-left: 1px solid #2d394a;
+  border-inline-start: 1px solid #2d394a;
   background: transparent;
   color: #9eafc6;
   font-size: 10px;
-  padding: 3px 4px 3px 12px;
+  padding-block: 3px 3px;
+  padding-inline: 12px 4px;
   cursor: pointer;
 }
 .console-record-toolbar > label {
@@ -890,7 +892,7 @@
 .console-table {
   width: 100%;
   border-collapse: collapse;
-  text-align: left;
+  text-align: start;
   min-width: 760px;
 }
 .console-table th {
@@ -935,7 +937,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  text-align: left;
+  text-align: start;
   border: 0;
   background: transparent;
   cursor: pointer;
@@ -1109,7 +1111,7 @@
 .console-mail > div:first-child > small {
   color: #607a9d;
   font-size: 9px;
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .console-mail > p {
   padding: 21px 0;
@@ -1158,7 +1160,7 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   padding: 18px;
-  border-left: 2px solid #e10600;
+  border-inline-start: 2px solid #e10600;
   background: #1a2332;
   font-size: 12px;
   color: #b1c1d7;
@@ -1308,7 +1310,7 @@
   .console-sidebar {
     position: fixed;
     top: 0;
-    left: 0;
+    inset-inline-start: 0;
     width: 246px;
     height: 100dvh;
     transform: translateX(-100%);
@@ -1338,7 +1340,7 @@
     cursor: pointer;
   }
   .console-close {
-    margin-left: auto;
+    margin-inline-start: auto;
   }
   .console-topbar {
     height: 63px;
@@ -1399,7 +1401,7 @@
     min-width: 180px;
   }
   .console-attention > .btn {
-    margin-left: 46px;
+    margin-inline-start: 46px;
   }
   .console-overview-grid {
     gap: 18px;
@@ -1443,7 +1445,7 @@
   }
   .console-mail > div:first-child > small {
     width: 100%;
-    margin-left: 49px;
+    margin-inline-start: 49px;
   }
   .console-mail h2 {
     font-size: 11px;

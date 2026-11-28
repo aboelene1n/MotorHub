@@ -15,7 +15,19 @@ exports.getVehicles = wrap(async (req, res) => {
       if (!enums[key].includes(q[key])) throw fail(400, 'Invalid ' + key);
       filter[key] = q[key];
     }
-  if (q.brand) filter.brand = q.brand;
+  for (const key of ['brand', 'model', 'bodyType'])
+    if (q[key]) filter[key] = { $regex: '^' + literal(q[key]) + '$', $options: 'i' };
+  for (const [key, op] of [
+    ['minYear', '$gte'],
+    ['maxYear', '$lte'],
+  ]) {
+    if (q[key] !== undefined && q[key] !== '') {
+      const year = Number(q[key]);
+      if (!Number.isInteger(year) || year < 1980 || year > 2027) throw fail(400, 'Invalid ' + key);
+      filter.year = { ...filter.year, [op]: year };
+    }
+  }
+  if (filter.year?.$gte > filter.year?.$lte) throw fail(400, 'Minimum year exceeds maximum');
   if (q.search)
     filter.$or = ['title', 'brand', 'model'].map((key) => ({
       [key]: { $regex: literal(q.search), $options: 'i' },

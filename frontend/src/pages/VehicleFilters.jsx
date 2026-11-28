@@ -1,3 +1,4 @@
+import { vehicleCatalog, listingYears, bodyTypes, formatPrice } from '../services/vehicleCatalog';
 import GovernorateSelect from '../components/GovernorateSelect';
 import useSmoothNavigate from '../hooks/useSmoothNavigate';
 import SmoothLink from '../components/SmoothLink';
@@ -18,8 +19,13 @@ export default function VehicleFilters() {
   }, [location.key]);
   const change = (e) => {
     setError('');
-    setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+    const { name, value } = e.target;
+    const raw = name.endsWith('Price') ? value.replaceAll(',', '') : value;
+    if (name.endsWith('Price') && !/^\d*(\.\d{0,2})?$/.test(raw)) return;
+    setForm((f) => ({ ...f, [name]: raw, ...(name === 'brand' ? { model: '' } : {}) }));
   };
+  const yearError = error.includes('year') ? error : '';
+  const priceError = error && !yearError ? error : '';
   const back = base + (params.toString() ? '?' + params.toString() : '');
   function apply(e) {
     e.preventDefault();
@@ -32,6 +38,10 @@ export default function VehicleFilters() {
     }
     if (minPrice !== '' && maxPrice !== '' && Number(minPrice) > Number(maxPrice)) {
       setError('Your maximum price should be higher than your minimum.');
+      return;
+    }
+    if (form.minYear && form.maxYear && Number(form.minYear) > Number(form.maxYear)) {
+      setError('Your latest year should be the same as or later than your earliest year.');
       return;
     }
     const next = new URLSearchParams();
@@ -54,6 +64,52 @@ export default function VehicleFilters() {
       <form onSubmit={apply} className="refine-form">
         <section className="refine-section">
           <div className="refine-title">
+            <Settings2 size={20} />
+            <div>
+              <h2>Your vehicle</h2>
+              <p>Choose a brand, model, year range, or body type.</p>
+            </div>
+          </div>
+          <div className="form-grid">
+            {[
+              ['brand', 'Brand', Object.keys(vehicleCatalog).sort((a, b) => a.localeCompare(b))],
+              ['model', 'Model', vehicleCatalog[form.brand] || []],
+              ['minYear', 'Year from', listingYears],
+              ['maxYear', 'Year to', listingYears],
+              ['bodyType', 'Body type', bodyTypes],
+            ].map(([name, label, options]) => (
+              <label key={name}>
+                {label}
+                <select
+                  name={name}
+                  aria-label={label}
+                  value={form[name]}
+                  onChange={change}
+                  disabled={name === 'model' && !form.brand}
+                  aria-invalid={name.endsWith('Year') && !!yearError}
+                  aria-describedby={name.endsWith('Year') && yearError ? 'year-error' : undefined}
+                >
+                  <option value="">
+                    {name === 'model' && !form.brand
+                      ? 'Select a brand first'
+                      : 'Any ' + label.toLowerCase()}
+                  </option>
+                  {form[name] && !options.includes(form[name]) && <option>{form[name]}</option>}
+                  {options.map((option) => (
+                    <option key={option}>{option}</option>
+                  ))}
+                </select>
+              </label>
+            ))}
+          </div>
+          {yearError && (
+            <p id="year-error" className="field-error" role="alert">
+              {yearError}
+            </p>
+          )}
+        </section>
+        <section className="refine-section">
+          <div className="refine-title">
             <Wallet size={20} />
             <div>
               <h2>Your budget</h2>
@@ -64,14 +120,17 @@ export default function VehicleFilters() {
             <label>
               Minimum price
               <div className="currency-input">
-                <span>EGP</span>
+                <span aria-hidden="true">EGP</span>
                 <input
                   inputMode="decimal"
-                  type="number"
+                  type="text"
                   min="0"
-                  step="any"
+                  pattern="[0-9,]+([.][0-9]{1,2})?"
+                  aria-label="Minimum price"
                   name="minPrice"
-                  value={form.minPrice}
+                  aria-describedby={priceError ? 'price-error' : undefined}
+                  aria-invalid={!!priceError}
+                  value={formatPrice(form.minPrice)}
                   onChange={change}
                   placeholder="No minimum"
                 />
@@ -80,20 +139,28 @@ export default function VehicleFilters() {
             <label>
               Maximum price
               <div className="currency-input">
-                <span>EGP</span>
+                <span aria-hidden="true">EGP</span>
                 <input
                   inputMode="decimal"
-                  type="number"
+                  type="text"
                   min="0"
-                  step="any"
+                  pattern="[0-9,]+([.][0-9]{1,2})?"
+                  aria-label="Maximum price"
                   name="maxPrice"
-                  value={form.maxPrice}
+                  aria-invalid={!!priceError}
+                  aria-describedby={priceError ? 'price-error' : undefined}
+                  value={formatPrice(form.maxPrice)}
                   onChange={change}
                   placeholder="No maximum"
                 />
               </div>
             </label>
           </div>
+          {priceError && (
+            <p id="price-error" className="field-error" role="alert">
+              {priceError}
+            </p>
+          )}
         </section>
         <section className="refine-section">
           <div className="refine-title">
@@ -136,11 +203,6 @@ export default function VehicleFilters() {
             </label>
           </div>
         </section>
-        {error && (
-          <p className="notice error" role="alert">
-            {error}
-          </p>
-        )}
         <div className="filter-actions">
           <button
             className="text-button"

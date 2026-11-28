@@ -99,7 +99,7 @@ export const vehicleCatalog = {
     'Traverse',
   ],
   Chrysler: ['200', '300', 'Pacifica', 'PT Cruiser', 'Sebring', 'Town & Country'],
-  'Citro?n': [
+  Citroën: [
     'AX',
     'Berlingo',
     'C3',
@@ -524,7 +524,7 @@ export const vehicleCatalog = {
   'Rolls-Royce': ['Cullinan', 'Dawn', 'Ghost', 'Phantom', 'Spectre', 'Wraith'],
   Saab: ['9-3', '9-5', '900', '9000'],
   SEAT: ['Alhambra', 'Altea', 'Arona', 'Ateca', 'Cordoba', 'Ibiza', 'Leon', 'Toledo'],
-  '?koda': [
+  Škoda: [
     'Citigo',
     'Enyaq',
     'Fabia',

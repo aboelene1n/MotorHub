@@ -1,3 +1,4 @@
+import PasswordInput from '../components/PasswordInput';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import api from '../services/api';
@@ -75,7 +76,7 @@ export default function Recovery({ reset = false }) {
                 : 'Enter the email you used to create your account.'}
             </p>
             {error && (
-              <p className="auth-error" role="alert">
+              <p className="auth-error" id="recovery-error" role="alert">
                 {error}
               </p>
             )}
@@ -92,8 +93,10 @@ export default function Recovery({ reset = false }) {
               {reset ? (
                 <>
                   <label htmlFor="reset-password">New password</label>
-                  <input
+                  <PasswordInput
                     id="reset-password"
+                    aria-invalid={!!error}
+                    aria-describedby={error ? 'recovery-error' : undefined}
                     type="password"
                     autoComplete="new-password"
                     minLength={8}
@@ -102,8 +105,10 @@ export default function Recovery({ reset = false }) {
                     onChange={(e) => setPassword(e.target.value)}
                   />
                   <label htmlFor="reset-confirm">Confirm new password</label>
-                  <input
+                  <PasswordInput
                     id="reset-confirm"
+                    aria-invalid={!!error}
+                    aria-describedby={error ? 'recovery-error' : undefined}
                     type="password"
                     autoComplete="new-password"
                     minLength={8}

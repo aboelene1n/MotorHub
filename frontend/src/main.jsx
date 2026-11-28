@@ -6,6 +6,7 @@ import './index.css';
 import './premium.css';
 import './features.css';
 import './admin.css';
+import './ux.css';
 
 installViewTransitionHandling();
 
