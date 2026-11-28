@@ -1,0 +1,23 @@
+{
+  "name": "motorhub",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "install:all": "npm ci --prefix backend && npm ci --prefix frontend",
+    "backend": "npm run dev --prefix backend",
+    "frontend": "npm run build --prefix frontend && npm run share --prefix frontend",
+    "frontend:dev": "npm run dev --prefix frontend",
+    "share": "npm run frontend",
+    "build": "npm run build --prefix frontend",
+    "test": "npm test --prefix backend && npm test --prefix frontend",
+    "seed:demo": "npm run seed:demo --prefix backend",
+    "admin:demo": "npm run admin:demo --prefix backend",
+    "lint": "npm run lint --prefix backend && npm run lint --prefix frontend",
+    "format": "npm run format --prefix backend && npm run format --prefix frontend",
+    "format:check": "npm run format:check --prefix backend && npm run format:check --prefix frontend",
+    "demo:reset": "npm run demo:reset --prefix backend"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

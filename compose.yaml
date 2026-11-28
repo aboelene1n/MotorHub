@@ -1,0 +1,50 @@
+# Local demonstration stack. MongoDB is not exposed to the host network.
+services:
+  mongo:
+    image: mongo:8.0
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "try { quit(rs.status().ok === 1 ? 0 : 1) } catch (e) { if (e.code === 94) { rs.initiate({_id:'rs0',members:[{_id:0,host:'mongo:27017'}]}) }; quit(1) }"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 10s
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      NODE_ENV: development
+      PORT: 5000
+      MONGO_URI: mongodb://mongo:27017/MotorHub?replicaSet=rs0
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in a root .env file before running Docker Compose}
+      CLIENT_URL: http://localhost:8080
+      APP_URL: http://localhost:8080
+      MAIL_MODE: demo
+      DEMO_CREDENTIAL_DIR: /app/private
+      TRUST_PROXY: '1'
+    depends_on:
+      mongo:
+        condition: service_healthy
+    volumes:
+      - uploads:/app/backend/uploads
+      - demo-mail:/app/backend/.mailbox
+      - private-data:/app/private
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_API_URL: /api
+    ports:
+      - '8080:80'
+    depends_on:
+      backend:
+        condition: service_healthy
+volumes:
+  mongo-data:
+  uploads:
+  demo-mail:
+  private-data:

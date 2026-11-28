@@ -1,0 +1,9 @@
+node_modules/
+.env
+uploads/*
+!uploads/.gitkeep
+
+.demo-owner.json
+
+.mailbox/
+.demo-admin.json

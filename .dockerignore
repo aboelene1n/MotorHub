@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+**/.git
+**/.env
+**/.env.*
+!**/.env.example
+**/.demo-*.json
+**/.mailbox
+backend/uploads/*
+!backend/uploads/.gitkeep
+work
+outputs
+*.zip

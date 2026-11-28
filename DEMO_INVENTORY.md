@@ -1,0 +1,13 @@
+# MotorHub instructor inventory
+
+The main MotorHub app now has **45 scenario listings: 31 Sale and 14 Rent**. Twelve sale cars are marked **New**, have zero mileage and three photos each. The other 33 listings are Used. Public browsing shows 29 available sales over three pages and 13 available rentals over two pages; Sold, Rented and Hidden examples remain in history.
+
+The new cars are Nissan Sentra, Hyundai Bayon, Nissan Qashqai, MG HS, Chery Arrizo 5, Geely Coolray, Jetour X70, Skoda Karoq, Peugeot 2008, Toyota Camry Hybrid, Hyundai i20 and Renault Austral. Their 2025 model years, prices and specifications are fictional project examples. Photos illustrate the matching model and may show a different trim or example vehicle.
+
+The no-photo BMW M2 and its exact seeded favorite have been removed; Buyer now saves the new Sentra instead. Twelve listings have four or five photos and the remaining 33 have three. All **158 photos** are locally bundled, with source credits in PHOTO_CREDITS.md. Cards show proper car names and condition badges, with no Demo listing badge.
+
+Use `npm run seed:demo` for first installation and `npm run demo:reset` to restore fresh scenario states. Both read DEMO_PASSWORD from backend/.env. Existing installations can use `npm run seed:demo --prefix backend -- --refresh-inventory` to apply inventory updates without resetting bookings. This also removes the exact retired no-photo M2 and its seeded favorite. If unrelated activity references that car, cleanup aborts safely. The twelve exact older luxury-inventory keys remain hidden rather than deleted so their history survives.
+
+The rest of the instructor scenario remains six prepared user accounts plus your existing administrator, eight bookings, six favorites, six enquiry threads, twelve notifications, three reports, three support tickets and one private reset email: **89 database documents plus one mailbox message**. See DEMO_WALKTHROUGH.md for the complete catalog and presentation script. No model/schema changes or new dependencies are required. Public copy, prepared profiles and image-path validation were updated to support the working app.
+
+The prepared accounts use Egyptian names and matching fictional addresses. The existing admin is retained; no extra admin is created by seed/reset. Run `npm run seed:demo --prefix backend -- --refresh-profiles` to upgrade older profiles without changing their passwords or resetting their activity. Vehicle details, Help, account messages and administrative copy use normal product wording. Checkout remains explicitly labeled as sandbox because no real funds are transferred; recovery uses the private Recovery inbox.
