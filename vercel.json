@@ -11,7 +11,8 @@
           "includeFiles": "{models/**,controllers/**,routes/**,middleware/**,lib/**,config/**,docs/**,../shared/**,node_modules/swagger-ui-dist/**}",
           "maxDuration": 60
         }
-      }
+      },
+      "buildCommand": "node scripts/prepareDocsAssets.js"
     },
     "frontend": {
       "root": "frontend",

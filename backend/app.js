@@ -48,7 +48,14 @@ app.get('/api-docs/:filename', async (req, res, next) => {
       require('swagger-ui-dist').getAbsoluteFSPath(),
       req.params.filename,
     );
-    const content = await require('fs/promises').readFile(filename);
+    let content;
+    try {
+      // Keep documentation assets in the function even when the host extracts CSS/images.
+      content = Buffer.from(require('./docs/swaggerAssets.json')[req.params.filename], 'base64');
+    } catch (error) {
+      if (error.code !== 'MODULE_NOT_FOUND') throw error;
+      content = await require('fs/promises').readFile(filename);
+    }
     res.type(req.params.filename).set('Cache-Control', 'public, max-age=86400').send(content);
   } catch (error) {
     next(error);
