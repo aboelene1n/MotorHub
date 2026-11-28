@@ -1,7 +1,7 @@
 import GovernorateSelect from '../components/GovernorateSelect';
 import useSmoothNavigate from '../hooks/useSmoothNavigate';
 import SmoothLink from '../components/SmoothLink';
-import { imageUrl } from '../services/images';
+import { imageUrl, imageUploadData } from '../services/images';
 import { useEffect, useState, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import api from '../services/api';
@@ -99,18 +99,13 @@ export default function Sell() {
     setError('');
     try {
       for (const file of files) {
-        const data = await new Promise((resolve, reject) => {
-          const r = new FileReader();
-          r.onload = () => resolve(r.result);
-          r.onerror = reject;
-          r.readAsDataURL(file);
-        });
+        const data = await imageUploadData(file);
         const r = await api.post('/uploads', { data });
         pendingUploads.current.add(r.data.url);
         setForm((f) => ({ ...f, images: [...f.images, r.data.url] }));
       }
     } catch (e) {
-      setError(e.response?.data?.message || 'Unable to upload image.');
+      setError(e.response?.data?.message || e.message || 'Unable to upload image.');
     } finally {
       setUploading(false);
     }
@@ -216,7 +211,8 @@ export default function Sell() {
           </label>
           <h2>03 / Add photographs</h2>
           <p className="muted">
-            Up to 8 PNG, JPEG or WebP photos, 5 MB each. The first image is your cover.
+            Up to 8 PNG, JPEG or WebP photos, 5 MB each. Large photos are optimized for upload. The
+            first image is your cover.
           </p>
           <label className="upload-label">
             Choose vehicle photos

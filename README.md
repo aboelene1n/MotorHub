@@ -208,8 +208,8 @@ serve the React application, including direct links to account and vehicle pages
 Configure `MONGO_URI` (Atlas or a replica set), a new random `JWT_SECRET` of at least
 32 characters, `NODE_ENV=production`, `CLIENT_URL` and `APP_URL` using the deployed
 HTTPS origin, `TRUST_PROXY=1`, and `MAIL_MODE=demo` for the university demonstration.
-Set `UPLOAD_STORAGE=mongodb`, `MAIL_STORAGE=mongodb`, and
-`VERCEL_SUPPORT_LARGE_REQUEST_BODY=1` to retain the existing 5 MB photo upload limit.
+Set `UPLOAD_STORAGE=mongodb` and `MAIL_STORAGE=mongodb`. The listing form accepts
+photos up to 5 MB and optimizes large files before upload to fit the hosting request limit.
 Do not prefix database credentials or signing secrets with `VITE_`.
 
 On Vercel, photo contents and the private demo reset inbox persist in MongoDB.

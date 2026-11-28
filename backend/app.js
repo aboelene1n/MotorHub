@@ -1,6 +1,10 @@
 const express = require('express');
 const cors = require('cors');
 const app = express();
+if (process.env.VERCEL === '1' || process.env.MOTORHUB_HOSTED === '1') {
+  process.env.NODE_ENV ||= 'production';
+  app.use(require('./middleware/hostedDatabase'));
+}
 app.disable('x-powered-by');
 const trust = process.env.TRUST_PROXY || 'loopback';
 app.set('trust proxy', /^\d+$/.test(trust) ? Number(trust) : trust === 'false' ? false : trust);

@@ -4,7 +4,7 @@
     "backend": {
       "root": "backend",
       "framework": "express",
-      "entrypoint": "index.js",
+      "entrypoint": "app.js",
       "installCommand": "npm ci --omit=dev"
     },
     "frontend": {
