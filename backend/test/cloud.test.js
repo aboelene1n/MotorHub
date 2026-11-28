@@ -48,6 +48,7 @@ before(async () => {
     null,
   );
   assert.equal(login.status, 200);
+  assert.match(login.headers.get('set-cookie'), /Secure/);
   token = (await login.json()).token;
 });
 after(async () => {

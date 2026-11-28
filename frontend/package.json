@@ -37,6 +37,6 @@
     "react-router-dom": "^7.18.5"
   },
   "engines": {
-    "node": ">=22.12.0"
+    "node": "22.x"
   }
 }
