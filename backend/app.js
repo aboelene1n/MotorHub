@@ -20,19 +20,45 @@ app.use(express.json({ limit: '8mb' }));
 const docs = require('swagger-ui-express'),
   spec = require('./docs/openapi');
 app.get('/api-docs/openapi.json', (req, res) => res.json(spec));
+const docsOptions = {
+  swaggerOptions: {
+    url: '/api-docs/openapi.json',
+    validatorUrl: null,
+    withCredentials: true,
+    persistAuthorization: false,
+  },
+  customSiteTitle: 'MotorHub API documentation',
+};
+const docsHtml = docs
+  .generateHTML(null, docsOptions)
+  .replace('<head>', '<head><base href="/api-docs/">');
+app.get('/api-docs', (req, res) => res.type('html').send(docsHtml));
+const docsAssets = new Set([
+  'swagger-ui.css',
+  'swagger-ui-bundle.js',
+  'swagger-ui-standalone-preset.js',
+  'favicon-16x16.png',
+  'favicon-32x32.png',
+  'oauth2-redirect.html',
+]);
+app.get('/api-docs/:filename', async (req, res, next) => {
+  if (!docsAssets.has(req.params.filename)) return next();
+  try {
+    const filename = require('path').join(
+      require('swagger-ui-dist').getAbsoluteFSPath(),
+      req.params.filename,
+    );
+    const content = await require('fs/promises').readFile(filename);
+    res.type(req.params.filename).set('Cache-Control', 'public, max-age=86400').send(content);
+  } catch (error) {
+    next(error);
+  }
+});
 app.use(
   '/api-docs',
   require('helmet').contentSecurityPolicy({ directives: { upgradeInsecureRequests: null } }),
   docs.serve,
-  docs.setup(null, {
-    swaggerOptions: {
-      url: '/api-docs/openapi.json',
-      validatorUrl: null,
-      withCredentials: true,
-      persistAuthorization: false,
-    },
-    customSiteTitle: 'MotorHub API documentation',
-  }),
+  docs.setup(null, docsOptions),
 );
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');

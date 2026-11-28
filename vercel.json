@@ -8,7 +8,7 @@
       "installCommand": "npm ci --omit=dev",
       "functions": {
         "app.js": {
-          "includeFiles": "{models/**,controllers/**,routes/**,middleware/**,lib/**,config/**,docs/**,../shared/**}",
+          "includeFiles": "{models/**,controllers/**,routes/**,middleware/**,lib/**,config/**,docs/**,../shared/**,node_modules/swagger-ui-dist/**}",
           "maxDuration": 60
         }
       }
@@ -36,6 +36,12 @@
     },
     {
       "source": "/uploads/:path*",
+      "destination": {
+        "service": "backend"
+      }
+    },
+    {
+      "source": "/api-docs",
       "destination": {
         "service": "backend"
       }

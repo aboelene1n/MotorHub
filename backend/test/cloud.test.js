@@ -105,3 +105,18 @@ test('Cloud demo reset mail persists in MongoDB and remains restricted to admini
   assert.equal(allowed.status, 200);
   assert.equal((await allowed.json()).items.length, 1);
 });
+
+test('Hosted documentation serves HTML and executable local assets with correct types', async () => {
+  const html = await request('/api-docs');
+  assert.equal(html.status, 200);
+  assert.match(await html.text(), /<base href="\/api-docs\/">/);
+  for (const [name, type] of [
+    ['swagger-ui.css', /text\/css/],
+    ['swagger-ui-bundle.js', /javascript/],
+    ['swagger-ui-init.js', /javascript/],
+  ]) {
+    const response = await request('/api-docs/' + name);
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get('content-type'), type);
+  }
+});
