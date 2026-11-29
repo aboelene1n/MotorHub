@@ -90,6 +90,7 @@ const vehicleSchema = new mongoose.Schema(
       default: 'Available',
     },
 
+    accountArchiveHidden: { type: Boolean, default: false },
     seller: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',

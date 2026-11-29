@@ -5,6 +5,9 @@ import { MemoryRouter } from 'react-router-dom';
 import Sell from './Sell';
 const { post, get } = vi.hoisted(() => ({ post: vi.fn(), get: vi.fn() }));
 vi.mock('../services/api', () => ({ default: { post, get, delete: vi.fn() } }));
+vi.mock('../context/AuthContext', () => ({
+  useAuth: () => ({ user: { id: 'owner', role: 'user' } }),
+}));
 vi.mock('../hooks/useSmoothNavigate', () => ({ default: () => vi.fn() }));
 beforeEach(() => vi.clearAllMocks());
 const show = (url = '/sell') =>

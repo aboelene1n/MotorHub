@@ -19,6 +19,8 @@ exports.createBooking = wrap(async (req, res) => {
   if (!validId(vehicleId)) throw fail(400, 'Choose a valid vehicle.');
   const { start, end, totalDays } = rules.dates(startDate, endDate);
   const booking = await lock(vehicleId, async (v, session) => {
+    await require('../lib/activeAccount')(req.user.id, session);
+    await require('../lib/activeAccount')(v.seller, session);
     available(v);
     if (String(v.seller) === req.user.id) throw fail(400, 'You cannot rent your own vehicle.');
     if (await Booking.exists(rules.overlap(v._id, start, end)).session(session))

@@ -31,8 +31,13 @@ function queryFilter(req, kind) {
   }
   if (status) {
     if (kind === 'users') {
-      if (!['Active', 'Suspended'].includes(status)) throw fail(400, 'Invalid account status.');
-      filter.isSuspended = status === 'Suspended' ? true : { $ne: true };
+      if (!['Active', 'Suspended', 'Removed'].includes(status))
+        throw fail(400, 'Invalid account status.');
+      if (status === 'Removed') filter.archivedAt = { $ne: null };
+      else {
+        filter.archivedAt = null;
+        filter.isSuspended = status === 'Suspended' ? true : { $ne: true };
+      }
     } else if (kind === 'vehicles') {
       if (!['Published', 'Hidden'].includes(status)) throw fail(400, 'Invalid listing visibility.');
       filter.moderationStatus = status === 'Hidden' ? 'Hidden' : { $ne: 'Hidden' };
@@ -47,6 +52,7 @@ function queryFilter(req, kind) {
       filter.status = status;
     }
   }
+  if (kind === 'users' && !status) filter.archivedAt = null;
   return filter;
 }
 router.get(
@@ -207,7 +213,7 @@ router.get(
       filter = queryFilter(req, 'users');
     const [items, count] = await Promise.all([
       User.find(filter)
-        .select('name email role isSuspended createdAt')
+        .select('name email phone role isSuspended archivedAt createdAt')
         .sort({ createdAt: -1, _id: -1 })
         .skip((page - 1) * limit)
         .limit(limit),
@@ -222,6 +228,7 @@ router.patch(
     if (typeof req.body.isSuspended !== 'boolean') throw fail(400, 'Choose an account status.');
     const u = await User.findById(req.params.id);
     if (!u) throw fail(404, 'Account not found');
+    if (u.archivedAt) throw fail(409, 'Restore the removed account before changing access.');
     if (u.role === 'admin' || req.user.id === String(u._id))
       throw fail(403, 'Administrator accounts cannot be suspended here.');
     const user = await User.findByIdAndUpdate(
@@ -234,6 +241,107 @@ router.patch(
       { new: true },
     ).select('name email role isSuspended');
     res.json({ user });
+  }),
+);
+router.patch(
+  '/users/:id/profile',
+  wrap(async (req, res) => {
+    const user = await User.findById(req.params.id);
+    if (!user) throw fail(404, 'Account not found');
+    if (user.role === 'admin' || req.user.id === String(user._id))
+      throw fail(403, 'Use account settings to edit your own administrator profile.');
+    if (user.archivedAt) throw fail(409, 'Restore the account before editing its details.');
+    const allowed = ['name', 'email', 'phone'];
+    if (
+      !Object.keys(req.body).length ||
+      Object.keys(req.body).some((key) => !allowed.includes(key))
+    )
+      throw fail(400, 'Only name, email and phone can be edited here.');
+    const fields = {};
+    if (Object.hasOwn(req.body, 'name')) fields.name = text(req.body.name, 'a name', 100);
+    if (Object.hasOwn(req.body, 'email'))
+      fields.email = require('../lib/validation').email(req.body.email);
+    if (Object.hasOwn(req.body, 'phone')) fields.phone = require('../lib/phone')(req.body.phone);
+    const update = { $set: fields };
+    if (fields.email && fields.email !== user.email) {
+      update.$inc = { tokenVersion: 1 };
+      update.$unset = { resetTokenHash: 1, resetTokenExpires: 1, resetIssuedAt: 1 };
+    }
+    const changed = await User.findByIdAndUpdate(user._id, update, {
+      new: true,
+      runValidators: true,
+    }).select('name email phone role isSuspended archivedAt');
+    res.json({ user: changed });
+  }),
+);
+router.patch(
+  '/users/:id/archive',
+  wrap(async (req, res) => {
+    if (typeof req.body.archived !== 'boolean') throw fail(400, 'Choose remove or restore.');
+    const session = await require('mongoose').startSession();
+    let changed;
+    try {
+      await session.withTransaction(async () => {
+        const user = await User.findOneAndUpdate(
+          { _id: req.params.id },
+          { $inc: { accountRevision: 1 } },
+          { new: true, session },
+        );
+        if (!user) throw fail(404, 'Account not found');
+        if (user.role === 'admin' || req.user.id === String(user._id))
+          throw fail(403, 'Administrator accounts are protected.');
+        const archived = req.body.archived;
+        if (archived && !user.archivedAt) {
+          if (
+            await Booking.exists({
+              $and: [
+                { $or: [{ owner: user._id }, { renter: user._id }] },
+                require('../lib/bookingRules').active(),
+              ],
+            }).session(session)
+          )
+            throw fail(409, 'Resolve active rental bookings before removing this account.');
+          await Vehicle.updateMany(
+            { seller: user._id, moderationStatus: { $ne: 'Hidden' } },
+            {
+              $set: {
+                moderationStatus: 'Hidden',
+                moderationReason: 'Owner account removed by an administrator.',
+                accountArchiveHidden: true,
+              },
+            },
+            { session },
+          );
+        } else if (!archived && user.archivedAt) {
+          await Vehicle.updateMany(
+            { seller: user._id, accountArchiveHidden: true },
+            {
+              $set: {
+                moderationStatus: 'Published',
+                moderationReason: '',
+                accountArchiveHidden: false,
+              },
+            },
+            { session },
+          );
+        }
+        changed = await User.findByIdAndUpdate(
+          user._id,
+          {
+            $set: {
+              archivedAt: archived ? user.archivedAt || new Date() : null,
+              isSuspended: archived,
+            },
+            $inc: { tokenVersion: 1 },
+            $unset: { resetTokenHash: 1, resetTokenExpires: 1, resetIssuedAt: 1 },
+          },
+          { new: true, session },
+        ).select('name email phone role isSuspended archivedAt');
+      });
+    } finally {
+      await session.endSession();
+    }
+    res.json({ user: changed });
   }),
 );
 router.get(
@@ -263,6 +371,12 @@ router.patch(
         ? text(req.body.reason, 'a reason for hiding this listing')
         : '';
     const vehicle = await require('../lib/vehicleLock')(req.params.id, async (v, session) => {
+      if (moderationStatus === 'Published') {
+        const owner = await User.findById(v.seller).session(session);
+        if (owner?.archivedAt)
+          throw fail(409, 'Restore the owner account before publishing this listing.');
+      }
+      v.accountArchiveHidden = false;
       v.moderationStatus = moderationStatus;
       v.moderationReason = reason;
       await v.save({ session });

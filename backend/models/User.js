@@ -24,6 +24,8 @@ const userSchema = new mongoose.Schema(
       default: '',
     },
     isSuspended: { type: Boolean, default: false },
+    archivedAt: { type: Date, default: null },
+    accountRevision: { type: Number, default: 0, select: false },
     resetTokenHash: { type: String, select: false },
     resetTokenExpires: { type: Date, select: false },
     resetIssuedAt: { type: Date, select: false },

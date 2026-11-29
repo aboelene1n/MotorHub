@@ -1,3 +1,4 @@
+import { useAuth } from '../context/AuthContext';
 import { vehicleCatalog, listingYears, bodyTypes, formatPrice } from '../services/vehicleCatalog';
 import GovernorateSelect from '../components/GovernorateSelect';
 import useSmoothNavigate from '../hooks/useSmoothNavigate';
@@ -31,6 +32,7 @@ const choices = {
   status: ['Available', 'Sold', 'Rented'],
 };
 export default function Sell() {
+  const { user } = useAuth();
   const pendingUploads = useRef(new Set());
   useEffect(
     () => () => {
@@ -165,8 +167,11 @@ export default function Sell() {
           <h1>{edit ? 'Edit your listing' : 'List your vehicle'}</h1>
           <p>Clear details and great photos make a great first impression.</p>
         </div>
-        <SmoothLink className="btn btn-secondary" to="/my-listings">
-          My listings
+        <SmoothLink
+          className="btn btn-secondary"
+          to={user?.role === 'admin' ? '/admin?tab=vehicles' : '/my-listings'}
+        >
+          {user?.role === 'admin' ? 'Listing management' : 'My listings'}
         </SmoothLink>
       </div>
       {error && (

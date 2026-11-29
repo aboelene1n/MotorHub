@@ -495,3 +495,157 @@ test('Vehicle filters combine exact make/model/body and bounded years', async ()
   ])
     assert.equal((await req('/vehicles?' + query)).status, 400);
 });
+
+test('Admin edits member details, removes reversibly, and protects roles and active bookings', async () => {
+  const User = require('../models/User'),
+    Vehicle = require('../models/Vehicle');
+  await ok(
+    '/auth/register',
+    'POST',
+    { name: 'Managed member', email: 'managed@feature.test', password: 'original-password' },
+    undefined,
+    202,
+  );
+  const managed = await ok('/auth/login', 'POST', {
+    email: 'managed@feature.test',
+    password: 'original-password',
+  });
+  const member = await ok('/auth/login', 'POST', {
+    email: 'buyer@feature.test',
+    password: 'new-feature-password',
+  });
+  const v = (
+    await ok(
+      '/vehicles',
+      'POST',
+      {
+        title: 'Managed listing',
+        brand: 'BMW',
+        model: 'M4',
+        year: 2024,
+        price: 1000,
+        description: 'Test fixture',
+        mileage: 100,
+        transmission: 'Automatic',
+        fuelType: 'Petrol',
+        listingType: 'Sale',
+        location: 'Cairo',
+      },
+      managed.token,
+      201,
+    )
+  ).vehicle;
+  assert.equal(
+    (
+      await req(
+        '/admin/users/' + managed.user.id + '/profile',
+        'PATCH',
+        { name: 'No' },
+        member.token,
+      )
+    ).status,
+    403,
+  );
+  await ok(
+    '/admin/users/' + managed.user.id + '/profile',
+    'PATCH',
+    { name: 'Corrected name', email: 'corrected@feature.test', phone: '01012345678' },
+    admin.token,
+  );
+  assert.equal((await req('/auth/profile', 'GET', undefined, managed.token)).status, 401);
+  assert.equal(
+    (
+      await req(
+        '/admin/users/' + managed.user.id + '/profile',
+        'PATCH',
+        { role: 'admin' },
+        admin.token,
+      )
+    ).status,
+    400,
+  );
+  assert.equal(
+    (
+      await req(
+        '/admin/users/' + admin.user.id + '/archive',
+        'PATCH',
+        { archived: true },
+        admin.token,
+      )
+    ).status,
+    403,
+  );
+  assert.equal(
+    (
+      await req(
+        '/admin/users/' + owner.user.id + '/archive',
+        'PATCH',
+        { archived: true },
+        admin.token,
+      )
+    ).status,
+    409,
+  );
+  await ok(
+    '/admin/users/' + managed.user.id + '/archive',
+    'PATCH',
+    { archived: true },
+    admin.token,
+  );
+  assert.equal(
+    (
+      await req('/auth/login', 'POST', {
+        email: 'corrected@feature.test',
+        password: 'original-password',
+      })
+    ).status,
+    403,
+  );
+  assert.equal((await req('/vehicles/' + v._id)).status, 404);
+  assert.ok(
+    !(await ok('/admin/users', 'GET', undefined, admin.token)).items.some(
+      (u) => String(u._id) === managed.user.id,
+    ),
+  );
+  assert.ok(
+    (await ok('/admin/users?status=Removed', 'GET', undefined, admin.token)).items.some(
+      (u) => String(u._id) === managed.user.id,
+    ),
+  );
+  assert.equal(
+    (await req('/admin/vehicles/' + v._id, 'PATCH', { moderationStatus: 'Published' }, admin.token))
+      .status,
+    409,
+  );
+  await ok(
+    '/admin/users/' + managed.user.id + '/archive',
+    'PATCH',
+    { archived: false },
+    admin.token,
+  );
+  assert.equal((await User.findById(managed.user.id)).archivedAt, null);
+  assert.equal((await Vehicle.findById(v._id)).moderationStatus, 'Published');
+  await ok(
+    '/admin/vehicles/' + v._id,
+    'PATCH',
+    { moderationStatus: 'Hidden', reason: 'Separate moderation decision' },
+    admin.token,
+  );
+  await ok(
+    '/admin/users/' + managed.user.id + '/archive',
+    'PATCH',
+    { archived: true },
+    admin.token,
+  );
+  await ok(
+    '/admin/users/' + managed.user.id + '/archive',
+    'PATCH',
+    { archived: false },
+    admin.token,
+  );
+  assert.equal((await Vehicle.findById(v._id)).moderationStatus, 'Hidden');
+  await ok('/vehicles/' + v._id, 'PUT', { title: 'Admin corrected listing' }, admin.token);
+  assert.equal((await req('/vehicles/' + v._id, 'DELETE', undefined, member.token)).status, 403);
+  await ok('/vehicles/' + v._id, 'DELETE', undefined, admin.token);
+  assert.equal(await Vehicle.findById(v._id), null);
+});

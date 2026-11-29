@@ -1,3 +1,4 @@
+import ListingManagement from '../components/ListingManagement';
 import ImageLightbox from '../components/ImageLightbox';
 import { rememberVehicle } from '../services/recentlyViewed';
 import { getBrowsePosition } from '../services/browsePosition';
@@ -173,6 +174,12 @@ export default function VehicleDetails() {
           </section>
         </div>
         <aside>
+          <ListingManagement
+            vehicle={vehicle}
+            onChange={(updated) =>
+              setVehicle((current) => ({ ...current, ...updated, seller: current.seller }))
+            }
+          />
           <section className="panel price-panel">
             <span className="eyebrow">{rent ? 'DAILY RATE' : 'ASKING PRICE'}</span>
             <h2>
@@ -191,7 +198,7 @@ export default function VehicleDetails() {
                 {vehicle.seller.phone}
               </a>
             )}
-            {!own && <ListingContact vehicle={vehicle} />}
+            {!own && user?.role !== 'admin' && <ListingContact vehicle={vehicle} />}
             {own && (
               <SmoothLink to="/my-listings" className="btn btn-secondary">
                 Manage listing
@@ -199,6 +206,7 @@ export default function VehicleDetails() {
             )}
             {rent &&
               !own &&
+              user?.role !== 'admin' &&
               (vehicle.status !== 'Available' ? (
                 <p>This vehicle is currently unavailable.</p>
               ) : (

@@ -98,6 +98,7 @@ exports.createVehicle = wrap(async (req, res) => {
   let vehicle;
   try {
     await session.withTransaction(async () => {
+      await require('../lib/activeAccount')(req.user.id, session);
       [vehicle] = await Vehicle.create([{ ...fields, seller: req.user.id }], { session });
       await require('../lib/uploads').attach(vehicle.images, vehicle._id, req.user, session);
     });

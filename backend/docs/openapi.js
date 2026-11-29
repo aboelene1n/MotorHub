@@ -385,7 +385,7 @@ add('/admin/summary', 'get', 'Platform overview and 7-day activity', 'Administra
 });
 for (const [name, values] of [
   ['vehicles', ['Published', 'Hidden']],
-  ['users', ['Active', 'Suspended']],
+  ['users', ['Active', 'Suspended', 'Removed']],
   ['bookings', ['Pending', 'Confirmed', 'Completed', 'Cancelled', 'Rejected', 'Expired']],
   ['reports', ['Open', 'Resolved', 'Dismissed']],
   ['support', ['Open', 'Resolved']],
@@ -397,6 +397,20 @@ for (const [name, values] of [
 add('/admin/users/{id}', 'patch', 'Suspend or restore a member', 'Administration', {
   schema: required({ isSuspended: { type: 'boolean' } }, ['isSuspended']),
   description: 'Cannot suspend administrator accounts. Revokes older sessions.',
+});
+add('/admin/users/{id}/profile', 'patch', 'Edit member contact details', 'Administration', {
+  schema: object({
+    name: { type: 'string', maxLength: 100 },
+    email: { type: 'string', format: 'email' },
+    phone: string,
+  }),
+  description:
+    'Edits name, email and phone only. Administrator and removed accounts are protected. Email changes revoke existing sessions and reset links.',
+});
+add('/admin/users/{id}/archive', 'patch', 'Remove or restore a member account', 'Administration', {
+  schema: required({ archived: { type: 'boolean' } }, ['archived']),
+  description:
+    'Reversible removal disables sign-in and hides published listings while retaining history. Active rentals must be resolved first. Separately moderated listings remain hidden after restoration.',
 });
 add('/admin/vehicles/{id}', 'patch', 'Hide or publish a vehicle', 'Administration', {
   schema: required(

@@ -34,7 +34,7 @@ const sections = {
 };
 const statuses = {
   vehicles: ['Published', 'Hidden'],
-  users: ['Active', 'Suspended'],
+  users: ['Active', 'Suspended', 'Removed'],
   bookings: ['Pending', 'Confirmed', 'Completed', 'Cancelled', 'Rejected', 'Expired'],
   reports: ['Open', 'Resolved', 'Dismissed'],
   support: ['Open', 'Resolved'],
@@ -53,12 +53,14 @@ export default function Admin() {
     status = params.get('status') || '';
   const [record, setRecord] = useState(null),
     [error, setError] = useState(''),
+    [actionError, setActionError] = useState(''),
     [refreshing, setRefreshing] = useState(false),
     [action, setAction] = useState(null),
     [note, setNote] = useState(''),
     [busy, setBusy] = useState(false),
     [search, setSearch] = useState(q),
-    [preview, setPreview] = useState(null);
+    [preview, setPreview] = useState(null),
+    [profile, setProfile] = useState({ name: '', email: '', phone: '' });
   const dialog = useRef(),
     previewDialog = useRef(),
     serial = useRef(0),
@@ -113,6 +115,8 @@ export default function Admin() {
   }
   function ask(item, kind, label) {
     setNote('');
+    setActionError('');
+    setProfile({ name: item.name || '', email: item.email || '', phone: item.phone || '' });
     setAction({ item, kind, label, section });
   }
   async function save(e) {
@@ -120,16 +124,25 @@ export default function Admin() {
     setBusy(true);
     try {
       let body;
-      if (action.section === 'users') body = { isSuspended: !action.item.isSuspended };
-      else if (action.section === 'vehicles')
+      let suffix = '';
+      if (action.section === 'users') {
+        if (action.kind === 'edit') {
+          body = profile;
+          suffix = '/profile';
+        } else if (action.kind === 'archive' || action.kind === 'restore') {
+          body = { archived: action.kind === 'archive' };
+          suffix = '/archive';
+        } else body = { isSuspended: !action.item.isSuspended };
+      } else if (action.section === 'vehicles')
         body = { moderationStatus: action.kind, reason: note };
       else body = { status: action.kind, note };
-      await api.patch('/admin/' + action.section + '/' + action.item._id, body);
+      await api.patch('/admin/' + action.section + '/' + action.item._id + suffix, body);
       setAction(null);
       await load();
     } catch (e) {
-      setError(e.response?.data?.message || 'Couldn’t save this decision.');
-      setAction(null);
+      setActionError(
+        e.response?.data?.message || 'Unable to save this decision. Please try again.',
+      );
     } finally {
       setBusy(false);
     }
@@ -335,6 +348,18 @@ export default function Admin() {
                                 </td>
                                 <td>
                                   <div className="console-table-actions">
+                                    <SmoothLink
+                                      className="console-row-button"
+                                      to={'/cars/' + item._id}
+                                    >
+                                      Open listing
+                                    </SmoothLink>
+                                    <SmoothLink
+                                      className="console-row-button"
+                                      to={'/sell?edit=' + item._id}
+                                    >
+                                      Edit
+                                    </SmoothLink>
                                     <button
                                       className="console-icon-action"
                                       aria-label={'Review ' + item.title}
@@ -382,11 +407,43 @@ export default function Admin() {
                                 <td>{date(item.createdAt)}</td>
                                 <td>
                                   <Badge warn={item.isSuspended}>
-                                    {item.isSuspended ? 'Suspended' : 'Active'}
+                                    {item.archivedAt
+                                      ? 'Removed'
+                                      : item.isSuspended
+                                        ? 'Suspended'
+                                        : 'Active'}
                                   </Badge>
                                 </td>
                                 <td>
-                                  {item.role !== 'admin' ? (
+                                  {item.role !== 'admin' && (
+                                    <div className="console-table-actions">
+                                      {!item.archivedAt && (
+                                        <button
+                                          className="console-row-button"
+                                          onClick={() => ask(item, 'edit', 'Edit member details')}
+                                        >
+                                          Edit user
+                                        </button>
+                                      )}
+                                      <button
+                                        className="console-row-button"
+                                        onClick={() =>
+                                          ask(
+                                            item,
+                                            item.archivedAt ? 'restore' : 'archive',
+                                            item.archivedAt
+                                              ? 'Restore removed account'
+                                              : 'Remove account',
+                                          )
+                                        }
+                                      >
+                                        {item.archivedAt
+                                          ? 'Restore removed account'
+                                          : 'Remove account'}
+                                      </button>
+                                    </div>
+                                  )}
+                                  {item.role !== 'admin' && !item.archivedAt ? (
                                     <button
                                       className="console-row-button"
                                       onClick={() =>
@@ -402,7 +459,7 @@ export default function Admin() {
                                   ) : (
                                     <span className="console-protected">
                                       <ShieldCheck size={13} />
-                                      Protected
+                                      {item.archivedAt ? 'Removed' : 'Protected'}
                                     </span>
                                   )}
                                 </td>
@@ -558,11 +615,54 @@ export default function Admin() {
         {action?.item.message && <blockquote>{action.item.message}</blockquote>}
         {action?.section === 'users' && (
           <p>
-            Suspension ends current sessions and prevents sign-in. Restoring access requires a fresh
-            sign-in.
+            {action.kind === 'edit'
+              ? 'Edit name, email or phone. Changing the email ends current sessions and invalidates password-reset links.'
+              : action.kind === 'archive'
+                ? 'Removal disables access and hides published listings. History is retained, and this action can be reversed using the Removed filter. Resolve active rentals first.'
+                : action.kind === 'restore'
+                  ? 'Restore access and listings hidden by account removal. Listings hidden separately by moderation remain hidden.'
+                  : 'Suspension ends current sessions and prevents sign-in. Restoring access requires a fresh sign-in.'}
           </p>
         )}
         <form className="form-stack" onSubmit={save}>
+          {actionError && (
+            <p className="notice error" role="alert">
+              {actionError}
+            </p>
+          )}
+          {action?.section === 'users' && action.kind === 'edit' && (
+            <>
+              <label>
+                Name
+                <input
+                  required
+                  maxLength={100}
+                  value={profile.name}
+                  onChange={(e) => setProfile((p) => ({ ...p, name: e.target.value }))}
+                />
+              </label>
+              <label>
+                Email
+                <input
+                  type="email"
+                  required
+                  maxLength={254}
+                  value={profile.email}
+                  onChange={(e) => setProfile((p) => ({ ...p, email: e.target.value }))}
+                />
+              </label>
+              <label>
+                Phone (optional)
+                <input
+                  type="tel"
+                  maxLength={30}
+                  value={profile.phone}
+                  onChange={(e) => setProfile((p) => ({ ...p, phone: e.target.value }))}
+                />
+              </label>
+            </>
+          )}
+
           {action &&
             (action.section === 'reports' ||
               action.section === 'support' ||

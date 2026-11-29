@@ -13,7 +13,8 @@ api.interceptors.response.use(
   (response) => {
     if (
       response.config.method !== 'get' &&
-      /^\/(?:admin\/)?vehicles(?:\/|$)/.test(response.config.url || '')
+      (/^\/(?:admin\/)?vehicles(?:\/|$)/.test(response.config.url || '') ||
+        /^\/admin\/users\/[^/]+\/archive$/.test(response.config.url || ''))
     )
       window.dispatchEvent(new Event('motorhub:vehicles-changed'));
     if (
